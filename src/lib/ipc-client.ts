@@ -13,9 +13,19 @@ export async function getVersion() {
   return getApi().getVersion()
 }
 
+export async function checkForUpdate() {
+  return getApi().checkForUpdate()
+}
+
+export async function openExternal(url: string) {
+  return getApi().openExternal(url)
+}
+
 export const ipc = {
   ping,
   getVersion,
+  checkForUpdate,
+  openExternal,
   projects: {
     list: () => getApi().projects.list(),
     get: (id: string) => getApi().projects.get(id),

@@ -5,6 +5,8 @@ import type { TickTickApi } from '@shared/ipc-types'
 const api: TickTickApi = {
   ping: () => ipcRenderer.invoke(IPC_CHANNELS.APP_PING),
   getVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_VERSION),
+  checkForUpdate: () => ipcRenderer.invoke(IPC_CHANNELS.APP_CHECK_FOR_UPDATE),
+  openExternal: (url) => ipcRenderer.invoke(IPC_CHANNELS.APP_OPEN_EXTERNAL, url),
 
   projects: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.PROJECT_LIST),

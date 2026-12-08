@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Coffee } from 'lucide-react'
+import { Coffee, Github } from 'lucide-react'
+import { DONATION_URL, GITHUB_REPO_URL } from '@shared/appLinks'
 import { ipc } from '@/lib/ipc-client'
 import iconUrl from '../../../resources/icon.svg?url'
-
-const DONATION_URL = 'https://dalink.to/artyomnosevich'
 
 export function AboutSettings() {
   const [version, setVersion] = useState<string | null>(null)
@@ -39,6 +38,32 @@ export function AboutSettings() {
         </p>
         <p className="mt-3 text-sm text-text-muted">
           Built with Electron and React for Windows, macOS, and Linux.
+        </p>
+      </div>
+
+      <div>
+        <h3 className="font-medium text-text-primary">Source code</h3>
+        <p className="mt-1 text-sm text-text-muted">
+          Open Tick is open source. Issues, releases, and contributions live on GitHub.
+        </p>
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-bg-primary px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+        >
+          <Github className="size-4" aria-hidden />
+          View on GitHub
+        </a>
+        <p className="mt-2 text-xs text-text-muted">
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-border underline-offset-2 hover:text-text-primary"
+          >
+            {GITHUB_REPO_URL.replace(/^https?:\/\//, '')}
+          </a>
         </p>
       </div>
 

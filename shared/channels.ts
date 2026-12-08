@@ -1,6 +1,8 @@
 export const IPC_CHANNELS = {
   APP_PING: 'app:ping',
   APP_GET_VERSION: 'app:getVersion',
+  APP_CHECK_FOR_UPDATE: 'app:checkForUpdate',
+  APP_OPEN_EXTERNAL: 'app:openExternal',
 
   PROJECT_LIST: 'project:list',
   PROJECT_GET: 'project:get',

@@ -19,6 +19,8 @@ import { TaskContextMenu } from '@/components/tasks/TaskContextMenu'
 import { BulkTaskContextMenu } from '@/components/tasks/BulkTaskContextMenu'
 import { CommandPalette } from '@/components/CommandPalette'
 import { IntegrationPanel } from '@/components/sync/IntegrationPanel'
+import { UpdateAvailableModal } from '@/components/updates/UpdateAvailableModal'
+import { useStartupUpdateCheck } from '@/hooks/useStartupUpdateCheck'
 
 function DetailColumn() {
   const selectedIds = useTaskSelectionStore((s) => s.selectedIds)
@@ -59,6 +61,7 @@ export function AppShell() {
   const showDetailPanel = !isSettings && !isCalendar
 
   useAppShellDesktopEffects(togglePalette)
+  const { update: startupUpdate, dismiss: dismissStartupUpdate } = useStartupUpdateCheck()
 
   useEffect(() => {
     if (!isCalendar) useCalendarStore.getState().closeTaskPopup()
@@ -145,6 +148,13 @@ export function AppShell() {
       <BulkTaskContextMenu />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <IntegrationPanel />
+      {startupUpdate && (
+        <UpdateAvailableModal
+          latestVersion={startupUpdate.latestVersion}
+          releaseUrl={startupUpdate.releaseUrl}
+          onDismiss={dismissStartupUpdate}
+        />
+      )}
       <ToastContainer />
     </>
   )

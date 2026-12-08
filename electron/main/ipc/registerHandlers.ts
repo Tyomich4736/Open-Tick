@@ -1,6 +1,11 @@
 import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/channels'
-import { handlePing, handleGetVersion } from './handlers/app'
+import {
+  handleCheckForUpdate,
+  handleGetVersion,
+  handleOpenExternal,
+  handlePing,
+} from './handlers/app'
 import {
   handleAuthCancelConnect,
   handleAuthConnect,
@@ -81,6 +86,8 @@ import {
 export function registerIpcHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.APP_PING, () => handlePing())
   ipcMain.handle(IPC_CHANNELS.APP_GET_VERSION, () => handleGetVersion())
+  ipcMain.handle(IPC_CHANNELS.APP_CHECK_FOR_UPDATE, () => handleCheckForUpdate())
+  ipcMain.handle(IPC_CHANNELS.APP_OPEN_EXTERNAL, (_event, url: string) => handleOpenExternal(url))
 
   ipcMain.handle(IPC_CHANNELS.PROJECT_LIST, () => handleProjectList())
   ipcMain.handle(IPC_CHANNELS.PROJECT_GET, (_event, id: string) => handleProjectGet(id))

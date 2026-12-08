@@ -54,9 +54,15 @@ export interface AppInfo {
   platform: NodeJS.Platform
 }
 
+export type UpdateCheckResult =
+  | { available: false }
+  | { available: true; latestVersion: string; releaseUrl: string }
+
 export interface TickTickApi {
   ping: () => Promise<IpcResult<'pong'>>
   getVersion: () => Promise<IpcResult<AppInfo>>
+  checkForUpdate: () => Promise<IpcResult<UpdateCheckResult>>
+  openExternal: (url: string) => Promise<IpcResult<void>>
 
   projects: {
     list: () => Promise<IpcResult<Project[]>>
