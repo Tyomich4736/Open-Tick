@@ -12,12 +12,13 @@ export function useAppShellDesktopEffects(onTogglePalette: () => void) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      // Use e.code (physical key) so shortcuts work on non-English layouts.
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
         e.preventDefault()
         onTogglePalette()
       }
       // Ctrl/Cmd+S — push local changes to TickTick (not Ctrl+Shift+S)
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyS') {
         e.preventDefault()
         void ipc.sync.push().then((res) => {
           const toast = useToastStore.getState().addToast
@@ -40,7 +41,7 @@ export function useAppShellDesktopEffects(onTogglePalette: () => void) {
           )
         })
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyS') {
         e.preventDefault()
         setIntegrationOpen(true)
         void ipc.sync.now().then((result) => {

@@ -85,15 +85,16 @@ export function TaskViewPage({ view }: TaskViewPageProps) {
       if ((e.target as HTMLElement)?.isContentEditable) return
 
       if (e.key === 'Escape') clearSelection()
-      if (e.key === 'n' || e.key === 'N') {
+      // Physical keys so hotkeys work on non-English layouts.
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyN') {
         e.preventDefault()
         focusQuickAdd()
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
         e.preventDefault()
         focusQuickAdd()
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'O' || e.key === 'o')) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyO') {
         if (selectedTaskId) {
           e.preventDefault()
           void ipc.tasks.openWindow(selectedTaskId)
