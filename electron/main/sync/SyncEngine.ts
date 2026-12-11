@@ -5,6 +5,7 @@ import { net } from 'electron'
  * Push is gated behind Settings → Sync → `sync.push_enabled` (default false).
  */
 import type { SyncStatusDto, SyncProgressEvent, SyncPullResult } from '@shared/sync'
+import { resolveAutoPushDelaySeconds } from '@shared/autoPush'
 import { TICKTICK_SETTING_KEYS } from '@shared/ticktickCredentials'
 import { getRepositories } from '../db/connection'
 import { SyncStateRepository } from '../db/repositories/SyncStateRepository'
@@ -42,6 +43,8 @@ export class SyncEngine {
   private lastPullStats: SyncStatusDto['lastPullStats'] = null
   private lastStatusBroadcastAt = 0
   private statusBroadcastTimer: ReturnType<typeof setTimeout> | null = null
+  private autoPushTimer: ReturnType<typeof setTimeout> | null = null
+  private autoPushFireAt: number | null = null
 
   private syncState(): SyncStateRepository {
     return new SyncStateRepository(getRepositories().db)
@@ -76,6 +79,13 @@ export class SyncEngine {
 
     const autoSync =
       getRepositories().settings.get<number>('sync_interval_minutes') ?? 3
+    const settings = getRepositories().settings
+    const pushEnabled = settings.get<boolean>(TICKTICK_SETTING_KEYS.pushEnabled) === true
+    const autoPushEnabled =
+      settings.get<boolean>(TICKTICK_SETTING_KEYS.autoPushEnabled) === true
+    const autoPushDelaySeconds = resolveAutoPushDelaySeconds(
+      settings.get(TICKTICK_SETTING_KEYS.autoPushDelaySeconds),
+    )
 
     return {
       isConnected: tokens.isConnected(),
@@ -87,8 +97,10 @@ export class SyncEngine {
       lastSyncResult: this.lastPullResult,
       lastError: state.last_error,
       lastErrorAt: this.lastErrorAt,
-      pushEnabled:
-        getRepositories().settings.get<boolean>(TICKTICK_SETTING_KEYS.pushEnabled) === true,
+      pushEnabled,
+      autoPushEnabled,
+      autoPushDelaySeconds,
+      nextAutoPushAt: this.autoPushFireAt ? new Date(this.autoPushFireAt).toISOString() : null,
       pendingPush: this.getPendingPushCounts(),
       conflicts: 0,
       currentOperation: this.currentOperation,
@@ -186,6 +198,91 @@ export class SyncEngine {
         error instanceof Error ? error.message : error,
       )
     })
+  }
+
+  private isAutoPushEligible(): boolean {
+    const settings = getRepositories().settings
+    if (settings.get<boolean>(TICKTICK_SETTING_KEYS.pushEnabled) !== true) return false
+    if (settings.get<boolean>(TICKTICK_SETTING_KEYS.autoPushEnabled) !== true) return false
+    if (!getTokenService().isConnected()) return false
+    if (!net.isOnline()) return false
+    return true
+  }
+
+  cancelAutoPush(): void {
+    if (this.autoPushTimer) {
+      clearTimeout(this.autoPushTimer)
+      this.autoPushTimer = null
+    }
+    if (this.autoPushFireAt !== null) {
+      this.autoPushFireAt = null
+      this.broadcastStatus()
+    }
+  }
+
+  /**
+   * Debounce outbound push after local edits (Settings → Sync → Auto-push).
+   * No-ops when auto-push/push disabled, offline, disconnected, or nothing pending.
+   */
+  scheduleAutoPush(): void {
+    if (!this.isAutoPushEligible()) {
+      this.cancelAutoPush()
+      return
+    }
+    if (this.getPendingPushCounts().total === 0) {
+      this.cancelAutoPush()
+      return
+    }
+
+    const delayMs =
+      resolveAutoPushDelaySeconds(
+        getRepositories().settings.get(TICKTICK_SETTING_KEYS.autoPushDelaySeconds),
+      ) * 1000
+
+    if (this.autoPushTimer) clearTimeout(this.autoPushTimer)
+    this.autoPushFireAt = Date.now() + delayMs
+    this.autoPushTimer = setTimeout(() => {
+      this.autoPushTimer = null
+      this.autoPushFireAt = null
+      void this.runScheduledAutoPush()
+    }, delayMs)
+    this.broadcastStatus()
+  }
+
+  /** Called when auto-push or push settings change — arm or clear the timer. */
+  onAutoPushSettingsChanged(): void {
+    if (!this.isAutoPushEligible()) {
+      this.cancelAutoPush()
+      this.broadcastStatus()
+      return
+    }
+    this.scheduleAutoPush()
+  }
+
+  private async runScheduledAutoPush(): Promise<void> {
+    this.broadcastStatus()
+    if (!this.isAutoPushEligible()) return
+    if (this.getPendingPushCounts().total === 0) return
+
+    try {
+      const result = await this.runPushIfEnabled()
+      if (!this.isAutoPushEligible()) return
+      const stillPending = this.getPendingPushCounts().total > 0
+      if (!stillPending) return
+
+      // Retry when sync was busy, or when we made progress but more remains.
+      if (!result.ran || result.processed > 0) {
+        this.scheduleAutoPush()
+      }
+    } catch (error) {
+      console.warn(
+        '[sync] auto-push failed',
+        error instanceof Error ? error.message : error,
+      )
+      if (this.isAutoPushEligible() && this.getPendingPushCounts().total > 0) {
+        this.scheduleAutoPush()
+      }
+    }
   }
 
   /**

@@ -265,8 +265,12 @@ export function handleSettingsGet<T = unknown>(key: string) {
 export function handleSettingsSet(key: string, value: unknown) {
   return runIpcHandler(() => {
     getRepositories().settings.set(key, value)
-    if (key === TICKTICK_SETTING_KEYS.pushEnabled) {
-      getSyncEngine().broadcastStatus()
+    if (
+      key === TICKTICK_SETTING_KEYS.pushEnabled ||
+      key === TICKTICK_SETTING_KEYS.autoPushEnabled ||
+      key === TICKTICK_SETTING_KEYS.autoPushDelaySeconds
+    ) {
+      getSyncEngine().onAutoPushSettingsChanged()
     }
   })
 }

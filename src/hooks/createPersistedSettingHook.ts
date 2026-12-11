@@ -13,6 +13,8 @@ export interface PersistedSettingApi<T> {
   defaultValue: T
   /** Sync snapshot for pure helpers (updated when settings load / change). */
   getValue: () => T
+  /** Persist and notify listeners (same path as the hook setter). */
+  setValue: (next: T) => void
   /** Resolves after the first settings read (shared in-flight). */
   whenReady: () => Promise<void>
   useSetting: () => readonly [T, (next: T) => void]
@@ -51,6 +53,11 @@ export function createPersistedSettingHook<T>(
     return cached
   }
 
+  function setValue(next: T) {
+    notify(next)
+    void ipc.settings.set(options.key, next)
+  }
+
   function useSetting() {
     const [value, setState] = useState(cached)
 
@@ -62,18 +69,18 @@ export function createPersistedSettingHook<T>(
       }
     }, [])
 
-    const setValue = useCallback((next: T) => {
-      notify(next)
-      void ipc.settings.set(options.key, next)
+    const set = useCallback((next: T) => {
+      setValue(next)
     }, [])
 
-    return [value, setValue] as const
+    return [value, set] as const
   }
 
   return {
     key: options.key,
     defaultValue: options.defaultValue,
     getValue,
+    setValue,
     whenReady: ensureLoaded,
     useSetting,
   }

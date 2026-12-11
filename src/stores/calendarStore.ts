@@ -1,13 +1,20 @@
 import { create } from 'zustand'
 import { format } from 'date-fns'
+import {
+  calendarDaysCountSetting,
+  calendarModeSetting,
+} from '@/hooks/useCalendarViewPrefs'
+import {
+  DEFAULT_CALENDAR_DAYS_COUNT,
+  DEFAULT_CALENDAR_MODE,
+  DAYS_COUNT_OPTIONS,
+  type CalendarMode,
+  type DaysCount,
+} from '@/lib/calendarView'
 import { useTaskSelectionStore } from '@/stores/taskSelectionStore'
 
-export type CalendarMode = 'month' | 'week' | 'days' | 'day' | 'agenda'
-
-/** Visible day columns in “Days” mode. */
-export type DaysCount = 2 | 3 | 4 | 5 | 6
-
-export const DAYS_COUNT_OPTIONS: DaysCount[] = [2, 3, 4, 5, 6]
+export type { CalendarMode, DaysCount }
+export { DAYS_COUNT_OPTIONS }
 
 interface CalendarState {
   mode: CalendarMode
@@ -31,13 +38,19 @@ function toDateKey(date: Date | string): string {
 }
 
 export const useCalendarStore = create<CalendarState>((set) => ({
-  mode: 'month',
+  mode: DEFAULT_CALENDAR_MODE,
   cursorDate: format(new Date(), 'yyyy-MM-dd'),
-  daysCount: 3,
+  daysCount: DEFAULT_CALENDAR_DAYS_COUNT,
   popupTaskId: null,
-  setMode: (mode) => set({ mode }),
+  setMode: (mode) => {
+    set({ mode })
+    calendarModeSetting.setValue(mode)
+  },
   setCursorDate: (date) => set({ cursorDate: toDateKey(date) }),
-  setDaysCount: (daysCount) => set({ daysCount }),
+  setDaysCount: (daysCount) => {
+    set({ daysCount })
+    calendarDaysCountSetting.setValue(daysCount)
+  },
   openTaskPopup: (id) => {
     useTaskSelectionStore.getState().selectOne(id)
     set({ popupTaskId: id })
@@ -50,3 +63,12 @@ export const useCalendarStore = create<CalendarState>((set) => ({
   requestFocusTitle: () =>
     set((s) => ({ focusTitleToken: s.focusTitleToken + 1 })),
 }))
+
+void Promise.all([calendarModeSetting.whenReady(), calendarDaysCountSetting.whenReady()]).then(
+  () => {
+    useCalendarStore.setState({
+      mode: calendarModeSetting.getValue(),
+      daysCount: calendarDaysCountSetting.getValue(),
+    })
+  },
+)

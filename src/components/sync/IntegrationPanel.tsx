@@ -295,9 +295,13 @@ export function IntegrationPanel() {
             {(status.pendingPush?.total ?? 0) > 0 && (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
                 <p className="text-xs text-amber-700 dark:text-amber-300">
-                  {status.pushEnabled
-                    ? 'Pending push'
-                    : 'Pending push — enable in Settings → Sync'}
+                  {!status.pushEnabled
+                    ? 'Pending push — enable in Settings → Sync'
+                    : status.autoPushEnabled
+                      ? status.nextAutoPushAt
+                        ? 'Pending push — auto-push scheduled'
+                        : 'Pending push — auto-push on'
+                      : 'Pending push'}
                 </p>
                 <p className="mt-0.5 text-sm">
                   {status.pendingPush.total} changes · {status.pendingPush.tasks} tasks ·{' '}

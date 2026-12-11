@@ -16,6 +16,10 @@ export const TICKTICK_SETTING_KEYS = {
   pushEnabled: 'sync.push_enabled',
   /** When true, run a full pull after the app finishes starting (requires connection). */
   pullOnStartup: 'sync.pull_on_startup',
+  /** When true (and push enabled), debounce local changes into an automatic push. */
+  autoPushEnabled: 'sync.auto_push_enabled',
+  /** Debounce delay in seconds after the last local change (see shared/autoPush). */
+  autoPushDelaySeconds: 'sync.auto_push_delay_seconds',
 } as const
 
 export type TickTickRegion = 'ticktick' | 'dida365'

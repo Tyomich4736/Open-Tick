@@ -39,6 +39,12 @@ export interface SyncStatusDto {
   lastErrorAt: string | null
   /** When false, outbound push is opted out (Settings → Sync). */
   pushEnabled: boolean
+  /** When true (and push enabled), local edits schedule an automatic push. */
+  autoPushEnabled: boolean
+  /** Debounce delay (seconds) used by auto-push. */
+  autoPushDelaySeconds: number
+  /** ISO time when the pending auto-push timer will fire, if scheduled. */
+  nextAutoPushAt: string | null
   pendingPush: SyncPendingPush
   conflicts: number
   currentOperation: string | null
