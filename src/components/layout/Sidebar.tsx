@@ -2,12 +2,15 @@ import { useMemo } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react'
 import type { Project } from '@shared/entities'
+import type { SidebarBlockId } from '@shared/sidebarBlockOrder'
 import {
   useFolders,
   useNonInboxProjects,
   useProjects,
 } from '@/hooks/useProjects'
 import { useTags } from '@/hooks/useTasks'
+import { useSidebarBlockDnD } from '@/hooks/useSidebarBlockDnD'
+import { useSidebarBlockOrder } from '@/hooks/useSidebarBlockOrder'
 import { useSidebarSections } from '@/hooks/useSidebarSections'
 import { useSidebarDnD } from '@/hooks/useSidebarDnD'
 import { SidebarContextMenu } from './SidebarContextMenu'
@@ -28,6 +31,8 @@ export function Sidebar({
   const { data: folders = [] } = useFolders()
   const { data: tags = [] } = useTags()
   const { sections, toggleSection } = useSidebarSections()
+  const { order: blockOrder, moveBlock } = useSidebarBlockOrder()
+  const blockDnD = useSidebarBlockDnD({ moveBlock })
   const userProjects = useNonInboxProjects(projects)
   const location = useLocation()
   const navigate = useNavigate()
@@ -91,24 +96,34 @@ export function Sidebar({
       <nav className="flex-1 overflow-y-auto px-2 py-3">
         <SidebarSmartLists collapsed={collapsed} />
 
-        {!collapsed && (
-          <>
-            <SidebarProjects
-              collapsed={collapsed}
-              folders={folders}
-              topLevelProjects={topLevelProjects}
-              projectsByFolder={projectsByFolder}
-              projectsExpanded={sections.projects}
-              onToggleProjectsSection={() => toggleSection('projects')}
-              dnd={dnd}
-            />
-            <SidebarTags
-              tags={tags}
-              tagsExpanded={sections.tags}
-              onToggleTagsSection={() => toggleSection('tags')}
-            />
-          </>
-        )}
+        {!collapsed &&
+          blockOrder.map((blockId: SidebarBlockId, index) => {
+            const blockDrag = blockDnD.propsFor(blockId, index)
+            if (blockId === 'projects') {
+              return (
+                <SidebarProjects
+                  key={blockId}
+                  collapsed={collapsed}
+                  folders={folders}
+                  topLevelProjects={topLevelProjects}
+                  projectsByFolder={projectsByFolder}
+                  projectsExpanded={sections.projects}
+                  onToggleProjectsSection={() => toggleSection('projects')}
+                  dnd={dnd}
+                  blockDrag={blockDrag}
+                />
+              )
+            }
+            return (
+              <SidebarTags
+                key={blockId}
+                tags={tags}
+                tagsExpanded={sections.tags}
+                onToggleTagsSection={() => toggleSection('tags')}
+                blockDrag={blockDrag}
+              />
+            )
+          })}
       </nav>
 
       <div className="space-y-0.5 border-t border-border px-2 py-3">

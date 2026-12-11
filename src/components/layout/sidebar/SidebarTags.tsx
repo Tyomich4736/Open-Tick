@@ -1,21 +1,29 @@
 import { Tag } from 'lucide-react'
 import type { Tag as TagEntity } from '@shared/entities'
 import { Collapse } from '@/components/ui/Collapse'
+import type { SidebarBlockDragProps } from './sidebarBlockDnD'
 import { SectionHeader, SidebarItem } from './SidebarItem'
 
 interface SidebarTagsProps {
   tags: TagEntity[]
   tagsExpanded: boolean
   onToggleTagsSection: () => void
+  blockDrag?: SidebarBlockDragProps
 }
 
-export function SidebarTags({ tags, tagsExpanded, onToggleTagsSection }: SidebarTagsProps) {
+export function SidebarTags({
+  tags,
+  tagsExpanded,
+  onToggleTagsSection,
+  blockDrag,
+}: SidebarTagsProps) {
   return (
     <div className="mt-5">
       <SectionHeader
         label="Tags"
         expanded={tagsExpanded}
         onToggle={onToggleTagsSection}
+        {...blockDrag}
       />
       <Collapse open={tagsExpanded}>
         <ul className="space-y-0.5">

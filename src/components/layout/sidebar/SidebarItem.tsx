@@ -6,17 +6,41 @@ export function SectionHeader({
   label,
   expanded,
   onToggle,
+  draggable,
+  dropHighlight,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
 }: {
   label: string
   expanded: boolean
   onToggle: () => void
+  draggable?: boolean
+  dropHighlight?: boolean
+  onDragStart?: (e: DragEvent) => void
+  onDragOver?: (e: DragEvent) => void
+  onDragLeave?: (e: DragEvent) => void
+  onDrop?: (e: DragEvent) => void
+  onDragEnd?: (e: DragEvent) => void
 }) {
   return (
     <button
       type="button"
       onClick={onToggle}
-      className="mb-1.5 flex w-full items-center gap-1 rounded-md px-2 py-1 text-left text-xs font-medium uppercase tracking-wide text-text-muted hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5"
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
+      className={[
+        'mb-1.5 flex w-full cursor-grab items-center gap-1 rounded-md px-2 py-1 text-left text-xs font-medium uppercase tracking-wide text-text-muted active:cursor-grabbing hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5',
+        dropHighlight ? 'bg-accent/15 ring-1 ring-inset ring-accent/40' : '',
+      ].join(' ')}
       aria-expanded={expanded}
+      title="Drag to reorder"
     >
       <ChevronRight
         className={[
@@ -24,7 +48,7 @@ export function SectionHeader({
           expanded ? 'rotate-90' : 'rotate-0',
         ].join(' ')}
       />
-      <span className="flex-1">{label}</span>
+      <span className="flex-1 truncate">{label}</span>
     </button>
   )
 }

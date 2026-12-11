@@ -4,6 +4,7 @@ import { useFolderExpanded, useFolderMutations } from '@/hooks/useProjects'
 import { Collapse } from '@/components/ui/Collapse'
 import { useUiStore } from '@/stores/uiStore'
 import type { useSidebarDnD } from '@/hooks/useSidebarDnD'
+import type { SidebarBlockDragProps } from './sidebarBlockDnD'
 import { SectionHeader, SidebarItem } from './SidebarItem'
 
 type SidebarDnD = ReturnType<typeof useSidebarDnD>
@@ -16,6 +17,7 @@ interface SidebarProjectsProps {
   projectsExpanded: boolean
   onToggleProjectsSection: () => void
   dnd: SidebarDnD
+  blockDrag?: SidebarBlockDragProps
 }
 
 export function SidebarProjects({
@@ -26,6 +28,7 @@ export function SidebarProjects({
   projectsExpanded,
   onToggleProjectsSection,
   dnd,
+  blockDrag,
 }: SidebarProjectsProps) {
   const openProjectModal = useUiStore((s) => s.openProjectModal)
   const openFolderModal = useUiStore((s) => s.openFolderModal)
@@ -182,6 +185,7 @@ export function SidebarProjects({
         label="Lists"
         expanded={projectsExpanded}
         onToggle={onToggleProjectsSection}
+        {...blockDrag}
       />
       <Collapse open={projectsExpanded}>
         <ul
