@@ -58,6 +58,7 @@ export function AppShell() {
   const isCalendar = location.pathname.startsWith('/calendar')
   const isTaskWindow = location.pathname.startsWith('/task-window')
   const isSticky = location.pathname.startsWith('/sticky')
+  const showSidebar = !isCalendar
   const showDetailPanel = !isSettings && !isCalendar
 
   useAppShellDesktopEffects(togglePalette)
@@ -80,30 +81,34 @@ export function AppShell() {
     <>
       <div className="flex h-full flex-col">
         <div className="flex min-h-0 flex-1">
-          <div
-            style={{ width: effectiveSidebarWidth }}
-            className={[
-              'shrink-0 overflow-hidden',
-              // Animate collapse/expand only — not while dragging (matches detail panel).
-              ready && !resizingSidebar
-                ? 'transition-[width] duration-200 ease-out motion-reduce:transition-none'
-                : '',
-            ].join(' ')}
-          >
-            <Sidebar
-              collapsed={sidebarCollapsed}
-              onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-              onOpenSearch={() => setPaletteOpen(true)}
-            />
-          </div>
+          {showSidebar && (
+            <>
+              <div
+                style={{ width: effectiveSidebarWidth }}
+                className={[
+                  'shrink-0 overflow-hidden',
+                  // Animate collapse/expand only — not while dragging (matches detail panel).
+                  ready && !resizingSidebar
+                    ? 'transition-[width] duration-200 ease-out motion-reduce:transition-none'
+                    : '',
+                ].join(' ')}
+              >
+                <Sidebar
+                  collapsed={sidebarCollapsed}
+                  onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+                  onOpenSearch={() => setPaletteOpen(true)}
+                />
+              </div>
 
-          {!sidebarCollapsed && (
-            <ResizeHandle
-              aria-label="Resize sidebar"
-              onResize={(delta) => setSidebarWidth(sidebarWidth + delta)}
-              onReset={resetSidebarWidth}
-              onDraggingChange={setResizingSidebar}
-            />
+              {!sidebarCollapsed && (
+                <ResizeHandle
+                  aria-label="Resize sidebar"
+                  onResize={(delta) => setSidebarWidth(sidebarWidth + delta)}
+                  onReset={resetSidebarWidth}
+                  onDraggingChange={setResizingSidebar}
+                />
+              )}
+            </>
           )}
 
           <div className="flex min-w-0 flex-1" style={{ minWidth: 280 }}>
