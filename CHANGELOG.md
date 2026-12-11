@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0] - 2026-12-11
+
+### Added
+
+- Configurable auto-push of local changes to TickTick (Settings → Sync)
+- Update check on app startup, with a prompt when a newer release is available
+- Reorder left sidebar blocks (lists, tags, and related sections) via drag-and-drop
+- Current-time indicator and related polish in the calendar time grid
+
+### Changed
+
+- Left sidebar is hidden while viewing the calendar for more space
+
+### Fixed
+
+- Ctrl+S (TickTick push) works with non-English keyboard layouts
+
 ## [1.2.3] - 2026-11-12
 
 ### Fixed
