@@ -109,6 +109,8 @@ export function formatHourLabel(hour: number, timeFormat: '12h' | '24h'): string
 }
 
 export const HOUR_HEIGHT_PX = 48
+/** Visual gap under each timed event so back-to-back blocks don't fuse. */
+export const EVENT_V_GAP_PX = 3
 
 export interface TimedLayoutItem {
   task: TaskListItem

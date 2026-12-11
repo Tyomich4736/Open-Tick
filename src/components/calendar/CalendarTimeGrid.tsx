@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { format, isToday } from 'date-fns'
 import type { TaskListItem } from '@shared/entities'
 import {
+  EVENT_V_GAP_PX,
   HOUR_HEIGHT_PX,
   effectiveEnd,
   effectiveStart,
@@ -15,6 +16,7 @@ import {
 import { isDateOnlySchedule } from '@/lib/formatDueDate'
 import { useTimeFormat } from '@/hooks/useTimeFormat'
 import { useCalendarVisibleHours } from '@/hooks/useCalendarVisibleHours'
+import { useNowMinutes } from '@/hooks/useNowMinutes'
 import { useCalendarStore } from '@/stores/calendarStore'
 import { openTaskContextMenu } from '@/lib/openTaskContextMenu'
 import { calendarTaskChromeStyle } from '@/lib/theme'
@@ -56,12 +58,15 @@ export function CalendarTimeGrid({
 }: CalendarTimeGridProps) {
   const { timeFormat } = useTimeFormat()
   const { startHour, endHour } = useCalendarVisibleHours()
+  const nowMin = useNowMinutes()
   const openTaskPopup = useCalendarStore((s) => s.openTaskPopup)
   const requestFocusTitle = useCalendarStore((s) => s.requestFocusTitle)
 
   const rangeStartMin = startHour * 60
   const rangeEndMin = endHour * 60
   const hourCount = Math.max(1, endHour - startHour)
+  const nowLineVisible = nowMin >= rangeStartMin && nowMin <= rangeEndMin
+  const nowLineTop = ((nowMin - rangeStartMin) / 60) * HOUR_HEIGHT_PX
 
   const [drag, setDrag] = useState<{
     dayIndex: number
@@ -271,10 +276,8 @@ export function CalendarTimeGrid({
 
             {laidOutByDay[dayIndex].map((item) => {
               const top = ((item.startMin - rangeStartMin) / 60) * HOUR_HEIGHT_PX
-              const height = Math.max(
-                16,
-                ((item.endMin - item.startMin) / 60) * HOUR_HEIGHT_PX,
-              )
+              const rawHeight = ((item.endMin - item.startMin) / 60) * HOUR_HEIGHT_PX
+              const height = Math.max(14, rawHeight - EVENT_V_GAP_PX)
               const widthPct = 100 / item.colCount
               const leftPct = (item.col / item.colCount) * 100
               const gap = 2
@@ -323,6 +326,18 @@ export function CalendarTimeGrid({
                 </button>
               )
             })}
+
+            {isToday(day) && nowLineVisible && (
+              <div
+                className="pointer-events-none absolute inset-x-0 z-20"
+                style={{ top: nowLineTop }}
+                aria-hidden
+              >
+                <div className="relative border-t-2 border-accent">
+                  <span className="absolute -left-1.5 -top-1.5 size-3 rounded-full bg-accent" />
+                </div>
+              </div>
+            )}
 
             {drag && drag.dayIndex === dayIndex && (
               <div
