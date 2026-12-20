@@ -29,6 +29,20 @@
 
 ---
 
+## Screenshots
+
+**Today** — smart lists, tags, duration chips, and the task details panel.
+
+![Today list with task details](docs/images/today-list.png)
+
+**Calendar** — 3-day timed view with all-day and duration tasks.
+
+![Calendar 3-day view](docs/images/calendar-days.png)
+
+**TickTick sync** — Integration panel with pull, push, and last-sync status.
+
+![TickTick integration panel](docs/images/ticktick-sync.png)
+
 ## Why Open Tick?
 
 TickTick-like productivity on your desktop, without giving up offline control:
